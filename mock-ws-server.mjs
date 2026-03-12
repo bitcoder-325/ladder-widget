@@ -13,39 +13,26 @@ const MAX_INTERVAL_MS = 250;
  * {
  *   id: string;
  *   price: number;
- *   bids: number[];
- *   asks: number[];
+ *   bids: number;  // 0–200
+ *   asks: number; // 0–200
  * }
  */
+
+function randomInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
 
 function createInitialEntries() {
   const entries = [];
   for (let i = 0; i < ENTRY_COUNT; i += 1) {
-    const basePrice = 100 + i * 0.5;
     entries.push({
       id: `item-${i + 1}`,
-      price: basePrice,
-      bids: createLevels(basePrice, 'bid'),
-      asks: createLevels(basePrice, 'ask'),
+      price: +(100 + i * 0.5).toFixed(2),
+      bids: randomInt(0, 200),
+      asks: randomInt(0, 200),
     });
   }
   return entries;
-}
-
-function createLevels(basePrice, side) {
-  const levels = [];
-  for (let i = 0; i < 5; i += 1) {
-    const delta = (i + 1) * 0.1;
-    const price =
-      side === 'bid' ? basePrice - delta : basePrice + delta;
-    const size = +(Math.random() * 10 + 1).toFixed(3);
-    levels.push({ price: +price.toFixed(2), size });
-  }
-  return levels;
-}
-
-function randomInt(min, max) {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
 const state = createInitialEntries();
@@ -84,8 +71,8 @@ function tick() {
     const updatedEntry = {
       ...entry,
       price: +newPrice.toFixed(2),
-      bids: createLevels(newPrice, 'bid'),
-      asks: createLevels(newPrice, 'ask'),
+      bids: randomInt(0, 200),
+      asks: randomInt(0, 200),
     };
 
     state[idx] = updatedEntry;

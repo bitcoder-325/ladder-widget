@@ -1,26 +1,12 @@
+import { useMarketEntryOrder } from './store'
+import { useMarketsConnection } from './markets'
+import { Table } from './components/Table'
+
 function App() {
-  return (
-    <>
-      <div>
-        <table className="table">
-          <thead>
-            <tr>
-              <th className="w-3/5">Price</th>
-              <th>Bids</th>
-              <th>Asks</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>100</td>
-              <td>100</td>
-              <td>100</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </>
-  )
+  useMarketsConnection()
+  const entryIds = useMarketEntryOrder()
+
+  return <Table entryIds={entryIds} />
 }
 
 export default App
