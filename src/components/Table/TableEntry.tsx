@@ -1,4 +1,8 @@
-import { useMarketEntry } from '../../store'
+import {
+  useEntryIsUpdated,
+  useEntryPrev,
+  useMarketEntry,
+} from '../../store'
 import { TableEntryRow } from './TableEntryRow'
 
 interface TableEntryProps {
@@ -7,6 +11,17 @@ interface TableEntryProps {
 
 export function TableEntry({ id }: TableEntryProps) {
   const entry = useMarketEntry(id)
+  const isUpdated = useEntryIsUpdated(id)
+  const prev = useEntryPrev(id)
   if (!entry) return null
-  return <TableEntryRow entry={entry} />
+  return (
+    <TableEntryRow
+      price={entry.price}
+      bids={entry.bids}
+      asks={entry.asks}
+      isUpdated={isUpdated}
+      prevBids={prev?.bids}
+      prevAsks={prev?.asks}
+    />
+  )
 }
