@@ -19,18 +19,28 @@ export interface PrevValues {
   asks: number;
 }
 
+export type MarketModalType = 'bids' | 'asks';
+
+export interface MarketModalState {
+  entryId: string;
+  type: MarketModalType;
+}
+
 export interface MarketState {
   entryOrder: string[];
   entries: Record<string, MarketEntry>;
-  /** Ids that were in the last WS update batch. Kept separate so we only replace entry objects for updated ids (avoids re-renders for unchanged rows). */
   lastUpdatedIds: Set<string>;
-  /** Previous bids/asks for each id that was in the last update batch (so UI can derive flash direction without effects). */
   lastUpdatePrev: Record<string, PrevValues>;
+  /** Open market modal: which entry and bids vs asks. Null when closed. In store so only modal subscribes and re-renders. */
+  marketModal: MarketModalState | null;
 }
 
 export interface MarketActions {
   applySnapshot: (entries: MarketEntry[]) => void;
   applyUpdates: (entries: MarketEntry[]) => void;
+  openBidsModal: (entryId: string) => void;
+  openAsksModal: (entryId: string) => void;
+  closeMarketModal: () => void;
 }
 
 export type MarketStore = MarketState & MarketActions;
@@ -40,6 +50,7 @@ const initialState: MarketState = {
   entries: {},
   lastUpdatedIds: new Set<string>(),
   lastUpdatePrev: {},
+  marketModal: null,
 };
 
 export function createMarketStore() {
@@ -80,6 +91,18 @@ export function createMarketStore() {
         };
       });
     },
+
+    openBidsModal(entryId) {
+      set({ marketModal: { entryId, type: 'bids' } });
+    },
+
+    openAsksModal(entryId) {
+      set({ marketModal: { entryId, type: 'asks' } });
+    },
+
+    closeMarketModal() {
+      set({ marketModal: null });
+    },
   }));
 }
 
@@ -109,4 +132,9 @@ export function useEntryIsUpdated(id: string): boolean {
 /** Previous bids/asks for this id if it was in the last update batch; undefined otherwise. */
 export function useEntryPrev(id: string): PrevValues | undefined {
   return useStore(marketStore, (state) => state.lastUpdatePrev[id]);
+}
+
+/** Only subscribe in MarketModal so only the modal re-renders when open/close. */
+export function useMarketModal(): MarketModalState | null {
+  return useStore(marketStore, (state) => state.marketModal);
 }

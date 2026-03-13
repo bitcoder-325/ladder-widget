@@ -5,9 +5,10 @@ interface TableEntryRowProps {
   bids: number
   asks: number
   isUpdated: boolean
-  /** When isUpdated, previous values so we can derive flash direction (down = green, up = red). */
   prevBids?: number
   prevAsks?: number
+  onBidsClick?: () => void
+  onAsksClick?: () => void
 }
 
 function flashClass(prev: number, curr: number): string {
@@ -23,6 +24,8 @@ function TableEntryRowInner({
   isUpdated,
   prevBids,
   prevAsks,
+  onBidsClick,
+  onAsksClick,
 }: TableEntryRowProps) {
   const bidsBg =
     isUpdated && prevBids !== undefined ? flashClass(prevBids, bids) : ''
@@ -32,8 +35,28 @@ function TableEntryRowInner({
   return (
     <tr>
       <td>{price}</td>
-      <td className={bidsBg}>{bids}</td>
-      <td className={asksBg}>{asks}</td>
+      <td className={bidsBg}>
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm h-full w-full justify-between normal-case"
+          onClick={onBidsClick}
+          aria-label="View active bids"
+        >
+          <span>{bids}</span>
+          <span>→</span>
+        </button>
+      </td>
+      <td className={asksBg}>
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm h-full w-full justify-between normal-case"
+          onClick={onAsksClick}
+          aria-label="View active asks"
+        >
+          <span>{asks}</span>
+          <span>→</span>
+        </button>
+      </td>
     </tr>
   )
 }

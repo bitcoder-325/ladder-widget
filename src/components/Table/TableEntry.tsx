@@ -1,4 +1,6 @@
+import { useCallback } from 'react'
 import {
+  marketStore,
   useEntryIsUpdated,
   useEntryPrev,
   useMarketEntry,
@@ -13,6 +15,15 @@ export function TableEntry({ id }: TableEntryProps) {
   const entry = useMarketEntry(id)
   const isUpdated = useEntryIsUpdated(id)
   const prev = useEntryPrev(id)
+
+  const onBidsClick = useCallback(() => {
+    marketStore.getState().openBidsModal(id)
+  }, [id])
+
+  const onAsksClick = useCallback(() => {
+    marketStore.getState().openAsksModal(id)
+  }, [id])
+
   if (!entry) return null
   return (
     <TableEntryRow
@@ -22,6 +33,8 @@ export function TableEntry({ id }: TableEntryProps) {
       isUpdated={isUpdated}
       prevBids={prev?.bids}
       prevAsks={prev?.asks}
+      onBidsClick={onBidsClick}
+      onAsksClick={onAsksClick}
     />
   )
 }
